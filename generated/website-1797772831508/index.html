@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Shopping Site for Mobiles, Electronics, Furniture, Grocery, Lifestyle, Books & More. Best Offers!</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="#" class="logo">
+                    <span class="logo-main">Flipkart</span>
+                    <span class="logo-sub">Explore <span class="highlight">Plus</span> <i class="fa-solid fa-plus"></i></span>
+                </a>
+            </div>
+            <div class="nav-search">
+                <input type="text" placeholder="Search for products, brands and more" id="search-input">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <div class="nav-right">
+                <button class="login-btn">Login</button>
+                <a href="#" class="nav-link">Become a Seller</a>
+                <a href="#" class="nav-link dropdown">More <i class="fa-solid fa-angle-down"></i></a>
+                <a href="#cart" class="nav-link cart-link" id="cart-icon">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-count">0</span>
+                    Cart
+                </a>
+            </div>
+            <div class="mobile-menu-btn">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub Navbar / Categories -->
+    <nav class="sub-nav">
+        <div class="categories-container" id="categories-container">
+            <!-- Categories populated by JS -->
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Banner Carousel -->
+        <section class="hero-section">
+            <div class="banner-carousel">
+                <div class="banner-slide active" style="background-image: linear-gradient(to right, #2874f0, #1e5bb8);">
+                    <div class="banner-content">
+                        <h1>Top Deals on Electronics</h1>
+                        <p>Grab up to 80% off on Laptops, Headphones & more.</p>
+                        <button class="banner-btn" onclick="filterCategory('Electronics')">Shop Now</button>
+                    </div>
+                    <img src="https://rukminim2.flixcart.com/fk-p-flap/1600/270/image/aa1b2bdcf519b466.jpg?q=20" alt="Banner 1" class="banner-img">
+                </div>
+                <div class="banner-slide" style="background-image: linear-gradient(to right, #ff9f00, #e68e00);">
+                    <div class="banner-content">
+                        <h1>Fashion Mega Sale</h1>
+                        <p>Trending styles from top brands at unbeatable prices.</p>
+                        <button class="banner-btn" onclick="filterCategory('Fashion')">Explore Now</button>
+                    </div>
+                    <img src="https://rukminim2.flixcart.com/fk-p-flap/1600/270/image/a0a61250b7194883.jpg?q=20" alt="Banner 2" class="banner-img">
+                </div>
+            </div>
+            <button class="carousel-btn prev" onclick="moveSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="carousel-btn next" onclick="moveSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </section>
+
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="section-header">
+                <h2 id="section-title">Featured Products</h2>
+                <div class="filter-tags">
+                    <button class="filter-tag active" onclick="filterCategory('All')">All</button>
+                    <button class="filter-tag" onclick="filterCategory('Electronics')">Electronics</button>
+                    <button class="filter-tag" onclick="filterCategory('Fashion')">Fashion</button>
+                    <button class="filter-tag" onclick="filterCategory('Mobiles')">Mobiles</button>
+                    <button class="filter-tag" onclick="filterCategory('Appliances')">Appliances</button>
+                </div>
+            </div>
+            <div class="product-grid" id="product-grid">
+                <!-- Products populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Slide-out Drawer -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-cart-shopping"></i> My Cart (<span id="cart-item-count">0</span>)</h3>
+            <button class="close-cart" id="close-cart"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Cart Items populated by JS -->
+            <div class="empty-cart">
+                <i class="fa-solid fa-cart-arrow-down"></i>
+                <p>Your cart is empty!</p>
+                <button class="shop-now-btn" id="close-cart-btn">Shop Now</button>
+            </div>
+        </div>
+        <div class="cart-footer" id="cart-footer" style="display: none;">
+            <div class="cart-total">
+                <span>Total Amount:</span>
+                <span id="cart-total-price">₹0</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Place Order</button>
+        </div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Product Detail Modal -->
+    <div class="modal" id="product-modal">
+        <button class="close-modal" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-content" id="modal-content">
+            <!-- Modal content dynamically filled -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>ABOUT</h4>
+                <a href="#">Contact Us</a>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Flipkart Stories</a>
+            </div>
+            <div class="footer-col">
+                <h4>HELP</h4>
+                <a href="#">Payments</a>
+                <a href="#">Shipping</a>
+                <a href="#">Cancellation & Returns</a>
+                <a href="#">FAQ</a>
+            </div>
+            <div class="footer-col">
+                <h4>POLICY</h4>
+                <a href="#">Return Policy</a>
+                <a href="#">Terms Of Use</a>
+                <a href="#">Security</a>
+                <a href="#">Privacy</a>
+            </div>
+            <div class="footer-col">
+                <h4>SOCIAL</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">YouTube</a>
+            </div>
+            <div class="footer-col address">
+                <h4>Mail Us:</h4>
+                <p>Flipkart Internet Private Limited,<br>
+                Buildings Alyssa, Begonia &<br>
+                Clove Embassy Tech Village,<br>
+                Outer Ring Road, Devarabeesanahalli Village,<br>
+                Bengaluru, 560103,<br>
+                Karnataka, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2007-2025 Flipkart.com</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Let's Talk AI - Chat with AI and build websites automatically.">
+    <title>Let's Talk AI | Your AI Assistant</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="logo">
+            Let's Talk <span>AI</span>
+        </div>
+
+        <div class="online-status">
+            <span class="status-dot"></span>
+            AI Assistant
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="container">
+
+        <section class="hero">
+            <h1>Meet Your AI Assistant</h1>
+
+            <p>
+                Chat with AI, ask questions and create websites
+                automatically using your own AI agent.
+            </p>
+        </section>
+
+        <!-- TABS -->
+        <nav class="tabs">
+            <button
+                class="tab active"
+                data-target="chatSection"
+                type="button">
+                💬 AI Chat
+            </button>
+
+            <button
+                class="tab"
+                data-target="builderSection"
+                type="button">
+                🚀 Website Agent
+            </button>
+        </nav>
+
+        <!-- CHAT SECTION -->
+        <section id="chatSection" class="panel">
+
+            <div class="chat-heading">
+                <h2>Let's Talk AI</h2>
+                <p>Ask anything. Your AI assistant is ready.</p>
+            </div>
+
+            <div id="chatMessages" class="messages">
+
+                <div class="message ai">
+                    <strong>Let's Talk AI</strong>
+
+                    <p>
+                        Hello! 👋 Welcome to Let's Talk.
+                        How can I help you today?
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="chatForm" class="input-area">
+
+                <input
+                    type="text"
+                    id="chatInput"
+                    placeholder="Ask me anything..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="sendBtn">
+                    Send
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- WEBSITE BUILDER SECTION -->
+        <section id="builderSection" class="panel hidden">
+
+            <div class="builder-heading">
+                <h2>AI Website Builder</h2>
+
+                <p>
+                    Describe your dream website.
+                    Let's Talk will generate the files for you.
+                </p>
+            </div>
+
+            <form id="builderForm">
+
+                <label for="websitePrompt">
+                    Describe your website
+                </label>
+
+                <textarea
+                    id="websitePrompt"
+                    placeholder="Example: Create an e-commerce website like Flipkart with product cards, search, shopping cart and responsive design..."
+                    required
+                ></textarea>
+
+                <button type="submit" id="buildBtn">
+                    Generate Website
+                </button>
+
+            </form>
+
+            <div id="buildStatus" class="status-message"></div>
+
+            <!-- RESULT -->
+            <div id="websiteResult" class="result hidden">
+
+                <h3>🎉 Your website is ready!</h3>
+
+                <p>Your website files have been generated.</p>
+
+                <a
+                    id="previewLink"
+                    href="#"
+                    target="_blank"
+                    rel="noopener">
+                    Open Website Preview
+                </a>
+
+                <h4>Generated Files</h4>
+
+                <ul id="fileList"></ul>
+
+                <h4>Website Preview</h4>
+
+                <iframe
+                    id="previewFrame"
+                    title="Generated website preview"
+                    sandbox="allow-scripts allow-forms">
+                </iframe>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>© 2026 Let's Talk AI. All rights reserved.</p>
+        <p>Powered by Gemini AI</p>
+    </footer>
+
+    <script src="/script.js"></script>
+
+</body>
+</html>

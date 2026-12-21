@@ -1,0 +1,224 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  min-height: 100vh;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  background: #172337;
+}
+
+.navbar h2 span {
+  color: #38bdf8;
+}
+
+.status {
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.container {
+  width: 90%;
+  max-width: 850px;
+  margin: 40px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.hero h1 {
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.hero p,
+.panel p {
+  color: #aab8ca;
+  line-height: 1.6;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-weight: bold;
+}
+
+.tab {
+  background: #25344b;
+  color: white;
+  flex: 1;
+}
+
+.tab.active {
+  background: #0284c7;
+}
+
+.panel {
+  background: #172337;
+  border: 1px solid #293c57;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.messages {
+  height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 0;
+  margin-bottom: 15px;
+}
+
+.message {
+  padding: 13px 16px;
+  border-radius: 12px;
+  max-width: 85%;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai {
+  background: #263851;
+  align-self: flex-start;
+}
+
+.user {
+  background: #075985;
+  align-self: flex-end;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #40516a;
+  background: #0e1929;
+  color: white;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #38bdf8;
+}
+
+.input-area button,
+#buildBtn {
+  background: #0284c7;
+  color: white;
+}
+
+#builderSection h2 {
+  margin-bottom: 12px;
+}
+
+#builderForm {
+  margin-top: 20px;
+}
+
+#builderForm textarea {
+  min-height: 140px;
+  resize: vertical;
+  margin-bottom: 15px;
+}
+
+#buildBtn {
+  width: 100%;
+}
+
+#buildStatus {
+  margin-top: 15px;
+}
+
+.result {
+  margin-top: 25px;
+  line-height: 2;
+}
+
+.result a {
+  color: #38bdf8;
+}
+
+.result ul {
+  padding-left: 25px;
+}
+
+#previewFrame {
+  width: 100%;
+  height: 450px;
+  background: white;
+  border: none;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #94a3b8;
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: 94%;
+    margin: 25px auto;
+  }
+
+  .hero h1 {
+    font-size: 27px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .input-area {
+    flex-direction: column;
+  }
+
+  .input-area button {
+    width: 100%;
+  }
+
+  .messages {
+    height: 350px;
+  }
+
+  #previewFrame {
+    height: 350px;
+  }
+}

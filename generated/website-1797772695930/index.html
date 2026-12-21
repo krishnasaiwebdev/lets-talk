@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Shopping Site for Mobiles, Electronics, Furniture, Grocery, Lifestyle, Books & More. Best Offers!</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="#" class="logo">
+                    <span class="logo-main">Flipkart</span>
+                    <span class="logo-sub">Explore <span class="highlight">Plus</span> <i class="fa-solid fa-plus"></i></span>
+                </a>
+            </div>
+            <div class="nav-search">
+                <input type="text" placeholder="Search for products, brands and more" id="search-input">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <div class="nav-right">
+                <button class="login-btn" id="login-modal-btn">Login</button>
+                <a href="#" class="nav-link">Become a Seller</a>
+                <div class="dropdown">
+                    <a href="#" class="nav-link">More <i class="fa-solid fa-angle-down"></i></a>
+                    <div class="dropdown-content">
+                        <a href="#"><i class="fa-solid fa-bell"></i> Notification Preferences</a>
+                        <a href="#"><i class="fa-solid fa-chart-line"></i> 24x7 Customer Care</a>
+                        <a href="#"><i class="fa-solid fa-bullhorn"></i> Advertise</a>
+                        <a href="#"><i class="fa-solid fa-download"></i> Download App</a>
+                    </div>
+                </div>
+                <a href="#cart" class="nav-link cart-link" id="cart-icon">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-count">0</span>
+                    Cart
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub Navbar / Categories -->
+    <nav class="sub-nav">
+        <div class="categories-container" id="categories-container">
+            <!-- Categories populated by JS -->
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Carousel -->
+        <section class="hero-carousel">
+            <div class="carousel-container" id="carousel">
+                <div class="slide active" style="background: linear-gradient(90deg, #ff9900 0%, #ff5e00 100%);">
+                    <div class="slide-content">
+                        <h2>Festive Mega Sale</h2>
+                        <p>Get up to 80% off on Electronics & Appliances</p>
+                        <button class="shop-now-btn">Shop Now</button>
+                    </div>
+                </div>
+                <div class="slide" style="background: linear-gradient(90deg, #2874f0 0%, #1652c8 100%);">
+                    <div class="slide-content">
+                        <h2>Latest Smartphones</h2>
+                        <p>Starting at just $9,999 + No Cost EMI</p>
+                        <button class="shop-now-btn">Explore</button>
+                    </div>
+                </div>
+                <div class="slide" style="background: linear-gradient(90deg, #388e3c 0%, #2e7d32 100%);">
+                    <div class="slide-content">
+                        <h2>Home & Furniture Bonanza</h2>
+                        <p>Transform your living space with stylish decor</p>
+                        <button class="shop-now-btn">Discover</button>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-btn prev-btn" id="prev-slide"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="carousel-btn next-btn" id="next-slide"><i class="fa-solid fa-chevron-right"></i></button>
+        </section>
+
+        <!-- Product Section - Deals of the Day -->
+        <section class="product-section">
+            <div class="section-header">
+                <div class="header-title">
+                    <h2>Deals of the Day</h2>
+                    <div class="timer">
+                        <i class="fa-solid fa-stopwatch"></i>
+                        <span id="timer-hours">05</span>:<span id="timer-mins">32</span>:<span id="timer-secs">45</span>
+                    </div>
+                </div>
+                <button class="view-all-btn">VIEW ALL</button>
+            </div>
+            <hr class="divider">
+            <div class="product-grid" id="deals-grid">
+                <!-- Products populated by JS -->
+            </div>
+        </section>
+
+        <!-- Banner Strip -->
+        <section class="banner-strip">
+            <div class="banner-card">
+                <img src="https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=600&q=80" alt="Camera">
+                <h3>Top Mirrorless Cameras</h3>
+                <p>Grab Now!</p>
+            </div>
+            <div class="banner-card">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" alt="Headphones">
+                <h3>Trending Headphones</h3>
+                <p>Min 50% Off</p>
+            </div>
+            <div class="banner-card">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80" alt="Watch">
+                <h3>Smart Watches</h3>
+                <p>Discover More</p>
+            </div>
+        </section>
+
+        <!-- Product Section - Best of Electronics -->
+        <section class="product-section">
+            <div class="section-header">
+                <div class="header-title">
+                    <h2>Best of Electronics</h2>
+                </div>
+                <button class="view-all-btn">VIEW ALL</button>
+            </div>
+            <hr class="divider">
+            <div class="product-grid" id="electronics-grid">
+                <!-- Products populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer / Modal -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h3>My Cart (<span id="cart-item-count">0</span>)</h3>
+                <button class="close-cart" id="close-cart"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="cart-items" id="cart-items-container">
+                <div class="empty-cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <p>Your cart is empty!</p>
+                    <span>Add items to it now.</span>
+                </div>
+            </div>
+            <div class="cart-footer" id="cart-footer" style="display: none;">
+                <div class="cart-total">
+                    <span>Total Amount:</span>
+                    <span id="cart-total-price">$0.00</span>
+                </div>
+                <button class="checkout-btn" id="checkout-btn">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-left">
+                <h2>Login</h2>
+                <p>Get access to your Orders, Wishlist and Recommendations</p>
+                <img src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/login_img_c4a81e.png" alt="Login">
+            </div>
+            <div class="modal-right">
+                <button class="close-modal" id="close-login"><i class="fa-solid fa-xmark"></i></button>
+                <form id="login-form">
+                    <div class="input-group">
+                        <input type="text" required>
+                        <label>Enter Email/Mobile number</label>
+                    </div>
+                    <p class="terms">By continuing, you agree to Flipkart's <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</p>
+                    <button type="submit" class="submit-btn">Request OTP</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>ABOUT</h4>
+                <a href="#">Contact Us</a>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Flipkart Stories</a>
+                <a href="#">Press</a>
+                <a href="#">Flipkart Wholesale</a>
+            </div>
+            <div class="footer-col">
+                <h4>HELP</h4>
+                <a href="#">Payments</a>
+                <a href="#">Shipping</a>
+                <a href="#">Cancellation & Returns</a>
+                <a href="#">FAQ</a>
+                <a href="#">Report Infringement</a>
+            </div>
+            <div class="footer-col">
+                <h4>POLICY</h4>
+                <a href="#">Return Policy</a>
+                <a href="#">Terms Of Use</a>
+                <a href="#">Security</a>
+                <a href="#">Privacy</a>
+                <a href="#">Sitemap</a>
+            </div>
+            <div class="footer-col">
+                <h4>SOCIAL</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+                <a href="#">YouTube</a>
+            </div>
+            <div class="footer-divider"></div>
+            <div class="footer-col mail-us">
+                <h4>Mail Us:</h4>
+                <p>Flipkart Internet Private Limited,</p>
+                <p>Buildings Alyssa, Begonia &</p>
+                <p>Clove Embassy Tech Village,</p>
+                <p>Outer Ring Road, Devarabeesanahalli Village,</p>
+                <p>Bengaluru, 560103,</p>
+                <p>Karnataka, India</p>
+            </div>
+            <div class="footer-col">
+                <h4>Registered Office Address:</h4>
+                <p>Flipkart Internet Private Limited,</p>
+                <p>Buildings Alyssa, Begonia &</p>
+                <p>Clove Embassy Tech Village,</p>
+                <p>Outer Ring Road, Devarabeesanahalli Village,</p>
+                <p>Bengaluru, 560103,</p>
+                <p>Karnataka, India</p>
+                <p>CIN : U51109KA2012PTC066107</p>
+                <p>Telephone: <a href="tel:18002029898" class="phone-link">1800 202 9898</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-container">
+                <span><i class="fa-solid fa-store"></i> Become a Seller</span>
+                <span><i class="fa-solid fa-star"></i> Advertise</span>
+                <span><i class="fa-solid fa-gift"></i> Gift Cards</span>
+                <span><i class="fa-solid fa-circle-question"></i> Help Center</span>
+                <span>&copy; 2007-2025 Flipkart.com</span>
+                <img src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/payment-method_69e7ec.svg" alt="Payments">
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
