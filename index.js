@@ -52,7 +52,7 @@ app.post("/api/chat", async (req, res) => {
       contents: history,
       config: {
         systemInstruction:
-          "You are Let's Talk, a friendly AI assistant. Help users with coding, education, websites and general questions. Give clear answers."
+          "You are Krishna, a friendly AI assistant. Help users with coding, education, websites and general questions. Give clear answers."
       }
     });
 
@@ -151,7 +151,7 @@ Rules:
 });
 
 app.listen(PORT, () => {
-  console.log(`Let's Talk running at http://localhost:${PORT}`);
+  console.log(`KRISHNA WILL GUIDE YOU running at http://localhost:${PORT}`);
 });
 
 
