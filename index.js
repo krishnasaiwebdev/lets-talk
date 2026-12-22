@@ -5,10 +5,11 @@ import path from "path";
 import multer from "multer";
 import mammoth from "mammoth";
 import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const pdf = require("pdf-parse");
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
+
+const require = createRequire(import.meta.url);
+const pdf = require("pdf-parse");
 
 dotenv.config();
 
@@ -22,17 +23,21 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
 
-// Keep your existing Gemini model setting
 const MODEL = "gemini-3.5-flash-lite";
 
 const generatedDir = path.join(__dirname, "generated");
 
 await fs.ensureDir(generatedDir);
 
-app.use(express.json({ limit: "1mb" }));
+// ======================================
+// BASIC MIDDLEWARE
+// ======================================
+
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/generated", express.static(generatedDir));
-
 
 // ======================================
 // FILE UPLOAD CONFIGURATION
@@ -55,13 +60,15 @@ const upload = multer({
             "image/gif",
             "application/pdf",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "application/msword",
             "text/plain"
         ];
 
         if (!allowedTypes.includes(file.mimetype)) {
             return callback(
-                new Error("Unsupported file type: " + file.originalname)
+                new Error(
+                    "Unsupported file: " + file.originalname +
+                    ". Upload an image, PDF, DOCX or TXT file."
+                )
             );
         }
 
@@ -69,6 +76,33 @@ const upload = multer({
     }
 });
 
+// ======================================
+// UPLOAD MIDDLEWARE
+// ======================================
+
+function uploadFiles(req, res, next) {
+
+    upload.array("files", 8)(req, res, (error) => {
+
+        if (error) {
+            console.error("UPLOAD ERROR:", error);
+
+            return res.status(400).json({
+                error: error.code === "LIMIT_FILE_SIZE"
+                    ? "Each file must be 10 MB or smaller."
+                    : error.code === "LIMIT_FILE_COUNT"
+                        ? "Maximum 8 files allowed."
+                        : error.message || "File upload failed."
+            });
+        }
+
+        // Make sure req.body always exists.
+        req.body = req.body || {};
+        req.files = req.files || [];
+
+        next();
+    });
+}
 
 // ======================================
 // DOCUMENT TEXT EXTRACTION
@@ -84,7 +118,7 @@ async function extractDocumentText(file) {
 
     if (extension === ".pdf") {
         const result = await pdf(file.buffer);
-        return result.text;
+        return result.text || "";
     }
 
     if (extension === ".docx") {
@@ -92,18 +126,17 @@ async function extractDocumentText(file) {
             buffer: file.buffer
         });
 
-        return result.value;
+        return result.value || "";
     }
 
     if (extension === ".doc") {
         throw new Error(
-            "Old .doc files are not supported. Please upload DOCX or PDF."
+            "Old DOC files are not supported. Please upload DOCX or PDF."
         );
     }
 
     return "";
 }
-
 
 // ======================================
 // GEMINI FILE PROCESSING
@@ -144,7 +177,8 @@ async function processFiles(files = []) {
     if (documentContents.length > 0) {
 
         parts.push({
-            text: "UPLOADED DOCUMENT CONTENT:\n\n" +
+            text:
+                "UPLOADED DOCUMENT CONTENT:\n\n" +
                 documentContents.join("\n\n")
         });
     }
@@ -152,170 +186,203 @@ async function processFiles(files = []) {
     return parts;
 }
 
-
 // ======================================
-// ERROR HANDLER FOR UPLOADS
+// CHAT MESSAGE NORMALIZATION
 // ======================================
 
-function handleUploadError(error, res) {
+function getChatMessages(body) {
 
-    if (!error) return false;
+    let messages = body.messages;
 
-    console.error("UPLOAD ERROR:", error);
+    // Frontend may send messages as JSON text.
+    if (typeof messages === "string") {
 
-    res.status(400).json({
-        error: error.code === "LIMIT_FILE_SIZE"
-            ? "Each file must be 10 MB or smaller."
-            : error.code === "LIMIT_FILE_COUNT"
-                ? "Maximum 8 files allowed."
-                : error.message || "File upload failed."
-    });
+        try {
+            messages = JSON.parse(messages);
+        } catch {
+            throw new Error("Invalid chat message format.");
+        }
+    }
 
-    return true;
+    // Also support a frontend sending one message.
+    if (!Array.isArray(messages) && typeof body.message === "string") {
+
+        messages = [{
+            role: "user",
+            content: body.message
+        }];
+    }
+
+    if (!Array.isArray(messages)) {
+        messages = [];
+    }
+
+    return messages;
 }
-
 
 // ======================================
 // GEMINI AI CHAT
 // ======================================
 
-app.post(
-    "/api/chat",
-    upload.array("files", 8),
-    async (req, res) => {
+app.post("/api/chat", uploadFiles, async (req, res) => {
 
-        try {
+    try {
 
-            const messages = JSON.parse(req.body.messages || "[]");
+        const messages = getChatMessages(req.body);
 
-            if (!Array.isArray(messages) || messages.length === 0) {
-                return res.status(400).json({
-                    error: "Enter a message."
-                });
-            }
+        if (messages.length === 0 && req.files.length === 0) {
 
-            const history = messages.slice(-12).map(message => {
-
-                return {
-                    role: message.role === "assistant" ? "model" : "user",
-
-                    parts: [{
-                        text: String(message.content).slice(0, 5000)
-                    }]
-                };
-            });
-
-            const latestMessage = history[history.length - 1];
-
-            const fileParts = await processFiles(req.files || []);
-
-            latestMessage.parts.push(...fileParts);
-
-            const response = await ai.models.generateContent({
-
-                model: MODEL,
-
-                contents: history,
-
-                config: {
-                    systemInstruction:
-                        "You are Krishna, a friendly AI assistant. Help users with coding, education, websites, images, uploaded documents and general questions. Analyze uploaded photos and read provided document content. Give clear answers."
-                }
-            });
-
-            res.json({
-                answer: response.text || "No response received."
-            });
-
-        } catch (error) {
-
-            console.error("CHAT ERROR:", error);
-
-            res.status(500).json({
-                error: error.message || "Gemini chat failed."
+            return res.status(400).json({
+                error: "Enter a message or attach a file."
             });
         }
-    }
-);
 
+        const history = messages.slice(-12).map(message => {
+
+            return {
+                role: message.role === "assistant" ||
+                    message.role === "model"
+                    ? "model"
+                    : "user",
+
+                parts: [{
+                    text: String(
+                        message.content || message.message || ""
+                    ).slice(0, 5000)
+                }]
+            };
+        });
+
+        // Support attachment-only requests.
+        if (history.length === 0) {
+
+            history.push({
+                role: "user",
+                parts: [{
+                    text: "Please analyze the uploaded file and explain its contents."
+                }]
+            });
+        }
+
+        const latestMessage = history[history.length - 1];
+
+        const fileParts = await processFiles(req.files);
+
+        latestMessage.parts.push(...fileParts);
+
+        const response = await ai.models.generateContent({
+
+            model: MODEL,
+
+            contents: history,
+
+            config: {
+                systemInstruction:
+                    "You are Krishna, a friendly AI assistant. Help users with coding, education, websites, images, uploaded documents and general questions. Analyze uploaded photos and read provided document content. Give clear and useful answers."
+            }
+        });
+
+        res.json({
+            answer: response.text || "No response received."
+        });
+
+    } catch (error) {
+
+        console.error("CHAT ERROR:", error);
+
+        res.status(500).json({
+            error: error.message || "Gemini chat failed."
+        });
+    }
+});
 
 // ======================================
 // GEMINI WEBSITE BUILDER
 // ======================================
 
-app.post(
-    "/api/build",
-    upload.array("files", 8),
-    async (req, res) => {
-        try {
+app.post("/api/build", uploadFiles, async (req, res) => {
 
-            const prompt = req.body?.prompt || "";
+    let location;
 
-            if (!prompt || typeof prompt !== "string") {
-                return res.status(400).json({
-                    error: "Describe your website."
-                });
+    try {
+
+        const prompt = req.body?.prompt || "";
+
+        if (typeof prompt !== "string" || !prompt.trim()) {
+
+            return res.status(400).json({
+                error: "Describe your website."
+            });
+        }
+
+        const files = req.files || [];
+
+        const fileParts = await processFiles(files);
+
+        const documentInformation = fileParts
+            .filter(part => part.text)
+            .map(part => part.text)
+            .join("\n\n");
+
+        const imageParts = fileParts.filter(part => part.inlineData);
+
+        const folder = "website-" + Date.now();
+
+        location = path.join(generatedDir, folder);
+
+        await fs.ensureDir(location);
+
+        // ======================================
+        // SAVE UPLOADED IMAGES
+        // ======================================
+
+        const assetsDir = path.join(location, "assets");
+
+        const imageReferences = [];
+
+        for (const file of files) {
+
+            if (!file.mimetype.startsWith("image/")) {
+                continue;
             }
 
-            const files = req.files || [];
+            await fs.ensureDir(assetsDir);
 
-            const fileParts = await processFiles(files);
+            const safeName = path.basename(file.originalname)
+                .replace(/[^a-zA-Z0-9._-]/g, "_");
 
-            const documentInformation = fileParts
-                .filter(part => part.text)
-                .map(part => part.text)
-                .join("\n\n");
+            const uniqueName =
+                Date.now() + "-" +
+                imageReferences.length + "-" +
+                safeName;
 
-            const imageParts = fileParts.filter(part => part.inlineData);
+            await fs.writeFile(
+                path.join(assetsDir, uniqueName),
+                file.buffer
+            );
 
-            const folder = "website-" + Date.now();
+            imageReferences.push({
+                original: file.originalname,
+                path: "assets/" + uniqueName
+            });
+        }
 
-            const location = path.join(generatedDir, folder);
+        // ======================================
+        // ASK GEMINI TO GENERATE WEBSITE
+        // ======================================
 
-            await fs.ensureDir(location);
+        const response = await ai.models.generateContent({
 
-            // SAVE UPLOADED IMAGES
-            const assetsDir = path.join(location, "assets");
+            model: MODEL,
 
-            const imageReferences = [];
+            contents: [
+                {
+                    role: "user",
 
-            for (const file of files) {
+                    parts: [
 
-                if (!file.mimetype.startsWith("image/")) {
-                    continue;
-                }
-
-                await fs.ensureDir(assetsDir);
-
-                const safeName = path.basename(file.originalname)
-                    .replace(/[^a-zA-Z0-9._-]/g, "_");
-
-                const uniqueName =
-                    Date.now() + "-" + imageReferences.length + "-" + safeName;
-
-                await fs.writeFile(
-                    path.join(assetsDir, uniqueName),
-                    file.buffer
-                );
-
-                imageReferences.push({
-                    original: file.originalname,
-                    path: "assets/" + uniqueName
-                });
-            }
-
-            const response = await ai.models.generateContent({
-
-                model: MODEL,
-
-                contents: [
-                    {
-                        role: "user",
-
-                        parts: [
-
-                            {
-                                text: `
+                        {
+                            text: `
 Create a complete responsive website using HTML, CSS and JavaScript.
 
 USER REQUEST:
@@ -328,13 +395,15 @@ UPLOADED IMAGE FILES:
 ${JSON.stringify(imageReferences)}
 
 IMPORTANT IMAGE RULES:
-- Use the uploaded images in the website where appropriate.
-- Reference images using their exact relative paths, such as assets/image-name.jpg.
+- Use uploaded images where appropriate.
+- Reference images using their exact relative paths.
+- Example: assets/image-name.jpg
 - Do not use local computer paths.
 - Do not invent image filenames.
 - If a user uploads a product image, use it as a product image when appropriate.
 
-Return ONLY valid JSON:
+Return ONLY valid JSON in this format:
+
 {
     "html": "complete HTML",
     "css": "complete CSS",
@@ -350,89 +419,112 @@ RULES:
 - Do not include markdown fences.
 - Do not include API keys.
 `
-                            },
+                        },
 
-                            ...imageParts
-                        ]
-                    }
-                ]
-            });
+                        ...imageParts
+                    ]
+                }
+            ]
+        });
 
-            const result = (response.text || "")
-                .replace(/^```json\s*/i, "")
-                .replace(/^```\s*/i, "")
-                .replace(/\s*```$/, "")
-                .trim();
+        // ======================================
+        // READ GEMINI RESPONSE
+        // ======================================
 
-            const start = result.indexOf("{");
-            const end = result.lastIndexOf("}");
+        const result = (response.text || "")
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/\s*```$/, "")
+            .trim();
 
-            if (start === -1 || end === -1) {
-                throw new Error("Invalid website response from AI.");
-            }
+        const start = result.indexOf("{");
+        const end = result.lastIndexOf("}");
 
-            const website = JSON.parse(
-                result.slice(start, end + 1)
-            );
-
-            if (
-                typeof website.html !== "string" ||
-                typeof website.css !== "string" ||
-                typeof website.js !== "string"
-            ) {
-                throw new Error("Website files are incomplete.");
-            }
-
-            await Promise.all([
-
-                fs.writeFile(
-                    path.join(location, "index.html"),
-                    website.html
-                ),
-
-                fs.writeFile(
-                    path.join(location, "style.css"),
-                    website.css
-                ),
-
-                fs.writeFile(
-                    path.join(location, "script.js"),
-                    website.js
-                )
-
-            ]);
-
-            const generatedFiles = [
-                "index.html",
-                "style.css",
-                "script.js",
-                ...imageReferences.map(item => item.path)
-            ];
-
-            res.json({
-
-                message: "Website created successfully!",
-
-                preview: `/generated/${folder}/index.html`,
-
-                files: generatedFiles
-
-            });
-
-        } catch (error) {
-
-            console.error("BUILDER ERROR:", error);
-
-            res.status(500).json({
-                error: error.message || "Website generation failed."
-            });
+        if (start === -1 || end === -1) {
+            throw new Error("Invalid website response from AI.");
         }
-    }
-);
 
+        const website = JSON.parse(
+            result.slice(start, end + 1)
+        );
+
+        if (
+            typeof website.html !== "string" ||
+            typeof website.css !== "string" ||
+            typeof website.js !== "string"
+        ) {
+            throw new Error("Website files are incomplete.");
+        }
+
+        // ======================================
+        // SAVE GENERATED WEBSITE FILES
+        // ======================================
+
+        await Promise.all([
+
+            fs.writeFile(
+                path.join(location, "index.html"),
+                website.html
+            ),
+
+            fs.writeFile(
+                path.join(location, "style.css"),
+                website.css
+            ),
+
+            fs.writeFile(
+                path.join(location, "script.js"),
+                website.js
+            )
+
+        ]);
+
+        const generatedFiles = [
+            "index.html",
+            "style.css",
+            "script.js",
+            ...imageReferences.map(item => item.path)
+        ];
+
+        res.json({
+
+            message: "Website created successfully!",
+
+            preview: `/generated/${folder}/index.html`,
+
+            files: generatedFiles
+
+        });
+
+    } catch (error) {
+
+        console.error("BUILDER ERROR:", error);
+
+        res.status(500).json({
+            error: error.message || "Website generation failed."
+        });
+    }
+});
 
 // ======================================
-// START SERVER - ONLY ONCE
+// GENERAL ERROR HANDLER
+// ======================================
+
+app.use((error, req, res, next) => {
+
+    console.error("SERVER ERROR:", error);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    res.status(500).json({
+        error: error.message || "Something went wrong."
+    });
+});
+
+// ======================================
+// START SERVER
 // ======================================
 
 app.listen(PORT, "0.0.0.0", () => {
