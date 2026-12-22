@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Let's Talk AI - Chat with AI and build websites automatically.">
-    <meta name="google-site-verification" content="kqn2Yf3MK5p8n9cO2X3qRn3RfBnLnJLPWTtRZm-Q6Ig" />
+
     <title>KRISHNA WILL GUIDE YOU</title>
 
     <link rel="stylesheet" href="/style.css">
@@ -29,7 +29,6 @@
 
         <section class="hero">
             <h1>KRISHNA WILL GUIDE YOU</h1>
-
             <p>
                 Chat with Krishna, ask questions and create websites
                 automatically using your own KRISHNA agent.
@@ -38,17 +37,11 @@
 
         <!-- TABS -->
         <nav class="tabs">
-            <button
-                class="tab active"
-                data-target="chatSection"
-                type="button">
-                💬 KRISHNA 
+            <button class="tab active" data-target="chatSection" type="button">
+                💬 KRISHNA
             </button>
 
-            <button
-                class="tab"
-                data-target="builderSection"
-                type="button">
+            <button class="tab" data-target="builderSection" type="button">
                 🚀 KRISHNA Agent
             </button>
         </nav>
@@ -62,16 +55,13 @@
             </div>
 
             <div id="chatMessages" class="messages">
-
                 <div class="message ai">
                     <strong>KRISHNA</strong>
-
                     <p>
                         Hello! 👋 Welcome! I'M KRISHNA.
                         How can I help you today?
                     </p>
                 </div>
-
             </div>
 
             <form id="chatForm" class="input-area">
@@ -90,17 +80,36 @@
 
             </form>
 
+            <!-- CHAT FILE UPLOAD -->
+            <div class="upload-area">
+
+                <label for="chatFiles" class="upload-btn">
+                    📎 Attach Photos & Documents
+                </label>
+
+                <input
+                    type="file"
+                    id="chatFiles"
+                    accept="image/*,.pdf,.doc,.docx,.txt"
+                    multiple
+                    hidden
+                >
+
+                <div id="chatFileList" class="file-list"></div>
+
+            </div>
+
         </section>
 
         <!-- WEBSITE BUILDER SECTION -->
         <section id="builderSection" class="panel hidden">
 
             <div class="builder-heading">
-                <h2>KRISHNAWebsite Builder</h2>
+                <h2>KRISHNA Website Builder</h2>
 
                 <p>
                     Describe your dream website.
-                    Let's KRISHNA will generate the files for you.
+                    Let KRISHNA generate the files for you.
                 </p>
             </div>
 
@@ -115,6 +124,25 @@
                     placeholder="Example: Create an e-commerce website like Flipkart with product cards, search, shopping cart and responsive design..."
                     required
                 ></textarea>
+
+                <!-- BUILDER FILE UPLOAD -->
+                <div class="upload-area">
+
+                    <label for="builderFiles" class="upload-btn">
+                        📎 Upload Photos & Documents
+                    </label>
+
+                    <input
+                        type="file"
+                        id="builderFiles"
+                        accept="image/*,.pdf,.doc,.docx,.txt"
+                        multiple
+                        hidden
+                    >
+
+                    <div id="builderFileList" class="file-list"></div>
+
+                </div>
 
                 <button type="submit" id="buildBtn">
                     Generate Website
@@ -163,7 +191,7 @@
         <p>Powered by Gemini AI</p>
     </footer>
 
-    <script src="/script.js"></script>
+    <script src="/scripts.js"></script>
 
 </body>
 </html>
