@@ -246,11 +246,10 @@ chatForm.addEventListener("submit", async event => {
             formData.append("files", file);
         });
 
-        const response = await fetch("/api/chat", {
+        const response = await fetch("https://krishna-ai-agent.onrender.com/api/chat", {
             method: "POST",
             body: formData
-        });
-
+            });
         const data = await response.json();
 
         if (!response.ok) {
@@ -333,9 +332,9 @@ builderForm.addEventListener("submit", async event => {
             formData.append("files", file);
         });
 
-        const response = await fetch("/api/build", {
-            method: "POST",
-            body: formData
+       const response = await fetch("https://krishna-ai-agent.onrender.com/api/build", {
+        method: "POST",
+        body: formData
         });
 
         const data = await response.json();
