@@ -4,6 +4,7 @@ import fs from "fs-extra";
 import path from "path";
 import multer from "multer";
 import mammoth from "mammoth";
+import cors from "cors";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
@@ -18,6 +19,16 @@ const PORT = process.env.PORT || 3000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// ======================================
+// CORS CONFIGURATION
+// ======================================
+
+app.use(cors({
+    origin: "https://krishnasaiwebdev.github.io",
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type"]
+}));
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
@@ -96,7 +107,6 @@ function uploadFiles(req, res, next) {
             });
         }
 
-        // Make sure req.body always exists.
         req.body = req.body || {};
         req.files = req.files || [];
 
@@ -194,7 +204,6 @@ function getChatMessages(body) {
 
     let messages = body.messages;
 
-    // Frontend may send messages as JSON text.
     if (typeof messages === "string") {
 
         try {
@@ -204,7 +213,6 @@ function getChatMessages(body) {
         }
     }
 
-    // Also support a frontend sending one message.
     if (!Array.isArray(messages) && typeof body.message === "string") {
 
         messages = [{
@@ -253,7 +261,6 @@ app.post("/api/chat", uploadFiles, async (req, res) => {
             };
         });
 
-        // Support attachment-only requests.
         if (history.length === 0) {
 
             history.push({
@@ -332,9 +339,7 @@ app.post("/api/build", uploadFiles, async (req, res) => {
 
         await fs.ensureDir(location);
 
-        // ======================================
         // SAVE UPLOADED IMAGES
-        // ======================================
 
         const assetsDir = path.join(location, "assets");
 
@@ -367,9 +372,7 @@ app.post("/api/build", uploadFiles, async (req, res) => {
             });
         }
 
-        // ======================================
         // ASK GEMINI TO GENERATE WEBSITE
-        // ======================================
 
         const response = await ai.models.generateContent({
 
@@ -427,9 +430,7 @@ RULES:
             ]
         });
 
-        // ======================================
         // READ GEMINI RESPONSE
-        // ======================================
 
         const result = (response.text || "")
             .replace(/^```json\s*/i, "")
@@ -456,9 +457,7 @@ RULES:
             throw new Error("Website files are incomplete.");
         }
 
-        // ======================================
         // SAVE GENERATED WEBSITE FILES
-        // ======================================
 
         await Promise.all([
 
