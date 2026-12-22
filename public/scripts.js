@@ -36,7 +36,6 @@ const allowedExtensions = [
 ];
 
 function setupFileUpload(inputId, listId) {
-
     const input = document.getElementById(inputId);
     const list = document.getElementById(listId);
 
@@ -50,11 +49,9 @@ function setupFileUpload(inputId, listId) {
     }
 
     input.addEventListener("change", () => {
-
         const newFiles = Array.from(input.files);
 
         newFiles.forEach(file => {
-
             const extension = file.name.split(".").pop().toLowerCase();
 
             if (!allowedExtensions.includes(extension)) {
@@ -75,83 +72,76 @@ function setupFileUpload(inputId, listId) {
                 return;
             }
 
-            selectedFiles.push(file);
+            const previewUrl = file.type.startsWith("image/")
+                ? URL.createObjectURL(file)
+                : null;
+
+            selectedFiles.push({ file, previewUrl });
         });
 
         input.value = "";
-
         renderFiles();
     });
 
     function renderFiles() {
-
         list.replaceChildren();
 
-        selectedFiles.forEach((file, index) => {
+        selectedFiles.forEach((item, index) => {
+            const file = item.file;
 
-            const item = document.createElement("div");
-            item.className = "uploaded-file";
+            const container = document.createElement("div");
+            container.className = "uploaded-file";
 
-            const details = document.createElement("div");
-            details.className = "uploaded-file-details";
-
-            if (file.type.startsWith("image/")) {
-
+            if (item.previewUrl) {
                 const image = document.createElement("img");
 
-                image.src = URL.createObjectURL(file);
-                image.alt = file.name;
+                image.src = item.previewUrl;
+                image.alt = "Uploaded photo preview";
                 image.className = "upload-preview";
 
-                details.appendChild(image);
-
+                container.appendChild(image);
             } else {
+                const name = document.createElement("span");
+                name.textContent = file.name;
+                name.className = "uploaded-file-name";
 
-                const icon = document.createElement("span");
-
-                icon.textContent = file.name.toLowerCase().endsWith(".pdf")
-                    ? "📕"
-                    : "📄";
-
-                details.appendChild(icon);
+                container.appendChild(name);
             }
 
-            const name = document.createElement("span");
-            name.textContent = file.name;
-
-            details.appendChild(name);
-
             const removeButton = document.createElement("button");
-
             removeButton.type = "button";
-            removeButton.textContent = "✕";
+            removeButton.textContent = "×";
             removeButton.className = "remove-file";
 
             removeButton.addEventListener("click", () => {
+                if (item.previewUrl) {
+                    URL.revokeObjectURL(item.previewUrl);
+                }
 
                 selectedFiles.splice(index, 1);
-
                 renderFiles();
             });
 
-            item.appendChild(details);
-            item.appendChild(removeButton);
-
-            list.appendChild(item);
+            container.appendChild(removeButton);
+            list.appendChild(container);
         });
     }
 
     return {
-
         getFiles() {
-            return [...selectedFiles];
+            return selectedFiles.map(item => item.file);
         },
 
         clear() {
+            selectedFiles.forEach(item => {
+                if (item.previewUrl) {
+                    URL.revokeObjectURL(item.previewUrl);
+                }
+            });
+
             selectedFiles = [];
             renderFiles();
         }
-
     };
 }
 
