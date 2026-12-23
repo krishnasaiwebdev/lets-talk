@@ -5,6 +5,7 @@ import path from "path";
 import multer from "multer";
 import mammoth from "mammoth";
 import cors from "cors";
+import * as archiver from "archiver";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
@@ -29,6 +30,10 @@ app.use(cors({
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type"]
 }));
+
+// ======================================
+// GEMINI CONFIGURATION
+// ======================================
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
@@ -158,8 +163,6 @@ async function processFiles(files = []) {
     const documentContents = [];
 
     for (const file of files) {
-
-        const extension = path.extname(file.originalname).toLowerCase();
 
         if (file.mimetype.startsWith("image/")) {
 
@@ -339,7 +342,9 @@ app.post("/api/build", uploadFiles, async (req, res) => {
 
         await fs.ensureDir(location);
 
+        // ======================================
         // SAVE UPLOADED IMAGES
+        // ======================================
 
         const assetsDir = path.join(location, "assets");
 
@@ -372,7 +377,9 @@ app.post("/api/build", uploadFiles, async (req, res) => {
             });
         }
 
+        // ======================================
         // ASK GEMINI TO GENERATE WEBSITE
+        // ======================================
 
         const response = await ai.models.generateContent({
 
@@ -430,7 +437,9 @@ RULES:
             ]
         });
 
+        // ======================================
         // READ GEMINI RESPONSE
+        // ======================================
 
         const result = (response.text || "")
             .replace(/^```json\s*/i, "")
@@ -457,7 +466,9 @@ RULES:
             throw new Error("Website files are incomplete.");
         }
 
+        // ======================================
         // SAVE GENERATED WEBSITE FILES
+        // ======================================
 
         await Promise.all([
 
@@ -478,6 +489,40 @@ RULES:
 
         ]);
 
+        // ======================================
+        // CREATE WEBSITE ZIP FILE
+        // ======================================
+
+        const zipPath = path.join(
+            generatedDir,
+            `${folder}.zip`
+        );
+
+        await new Promise((resolve, reject) => {
+
+            const output = fs.createWriteStream(zipPath);
+
+            const archive = archiver("zip", {
+                zlib: { level: 9 }
+            });
+
+            output.on("close", resolve);
+            output.on("error", reject);
+
+            archive.on("error", reject);
+
+            archive.pipe(output);
+
+            archive.directory(location, false);
+
+            archive.finalize();
+
+        });
+
+        // ======================================
+        // GENERATED FILES
+        // ======================================
+
         const generatedFiles = [
             "index.html",
             "style.css",
@@ -485,11 +530,19 @@ RULES:
             ...imageReferences.map(item => item.path)
         ];
 
+        // ======================================
+        // SEND RESULT TO FRONTEND
+        // ======================================
+
         res.json({
 
             message: "Website created successfully!",
 
-            preview: `/generated/${folder}/index.html`,
+            preview:
+                `https://krishna-ai-agent.onrender.com/generated/${folder}/index.html`,
+
+            download:
+                `https://krishna-ai-agent.onrender.com/generated/${folder}.zip`,
 
             files: generatedFiles
 

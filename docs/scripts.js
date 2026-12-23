@@ -295,6 +295,7 @@ const buildStatus = document.getElementById("buildStatus");
 const websiteResult = document.getElementById("websiteResult");
 
 const previewLink = document.getElementById("previewLink");
+const downloadZip = document.getElementById("downloadZip");
 
 const previewFrame = document.getElementById("previewFrame");
 
@@ -347,10 +348,12 @@ builderForm.addEventListener("submit", async event => {
 
         buildStatus.textContent = data.message;
 
-        previewLink.href = data.preview;
+      previewLink.href = data.preview;
 
         previewFrame.src = data.preview;
 
+        downloadZip.href = data.download;
+        downloadZip.download = "website.zip";
         fileList.replaceChildren();
 
         data.files.forEach(filename => {
